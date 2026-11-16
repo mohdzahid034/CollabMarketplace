@@ -1,4 +1,3 @@
-console.log("LOADED: src/app.ts");
 import express from "express";
 import AppError from "./utils/AppError.js";
 import errorHandler from "./middleware/errorHandler.js";
@@ -9,6 +8,12 @@ import ApiResponse from "./utils/ApiResponse.js";
 import { pinoHttp } from "pino-http";
 import { randomUUID } from "node:crypto";
 import logger from "./config/logger.js";
+import helmet from "helmet";
+import cors from "cors";
+import env from "./config/env.js";
+import apiLimiter from "./middleware/rateLimiter.js";
+import registerValidation from "./validations/validations.js";
+import { signUpController } from "./controllers/authController.js";
 
 const app = express();
 
@@ -40,6 +45,22 @@ app.use((req, res, next) => {
   res.setHeader("X-Request-Id", String(req.id));
   next();
 });
+// Security headers
+app.disable("x-powered-by");
+app.use(helmet());
+
+// CORS
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+  })
+);
+
+// Rate limiting
+app.use("/api", apiLimiter);
 
 // Request body parsing
 app.use(express.json());
@@ -85,5 +106,6 @@ app.post(
     );
   }
 );
+app.post("/api/signUp", validate(registerValidation), signUpController)
 app.use(errorHandler);
 export default app;
