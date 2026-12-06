@@ -12,8 +12,13 @@ import helmet from "helmet";
 import cors from "cors";
 import env from "./config/env.js";
 import apiLimiter from "./middleware/rateLimiter.js";
-import registerValidation from "./validations/validations.js";
-import { signUpController } from "./controllers/authController.js";
+import {registerValidation, loginValidation} from "./validations/validations.js";
+import { signUpController, loginController } from "./controllers/authController.js";
+import authMiddleware from "./middleware/authMiddleware.js";
+import sendEmail from "./services/emailService.js";
+import { verifyOtpHash } from "./utils/otp.js";
+import authRoutes from "./routes/authRoutes.js";
+import { sendResetLinkController, validatePasswordController } from "./controllers/resetPassword.js";
 
 const app = express();
 
@@ -65,47 +70,35 @@ app.use("/api", apiLimiter);
 // Request body parsing
 app.use(express.json());
 
-app.get(
-  "/api/test-error",
-  catchAsync(async (req, res) => {
-    throw new AppError("This is a test error", 400);
-  })
-);
-
-app.get(
-  "/api/test-unknown-error",
-  catchAsync(async (req, res) => {
-    throw new Error("Database password leaked");
-  })
-);
-
 // Health-check route
-app.get("/api/health", (req, res) => {
+app.get("/api/health", authMiddleware, (req, res) => {
   res.status(200).json({
     success: true,
     message: "CollabMarketplace API is running"
   });
 });
-app.post("/api/test", (req, res) => {
-  res.status(200).json(
-    new ApiResponse(
-      "Data received successfully",
-      req.body
-    )
-  );
-});
-app.post(
-  "/api/test-validation",
-  validate(testValidation),
-  (req, res) => {
-    res.status(200).json(
-      new ApiResponse(
-        "Data validated successfully",
-        req.body
-      )
-    );
+app.get("/api/test-email", async (req, res, next) => {
+  try {
+    await sendEmail({
+      to: "zahidirshad010@gmail.com",
+      subject: "CollabMarketplace Email Test",
+      htmlContent: "<h1>Email service working!</h1><p>Brevo integration successful.</p>",
+      textContent: "Email service working! Brevo integration successful.",
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Test email sent successfully",
+    });
+  } catch (error) {
+    next(error);
   }
-);
+});
 app.post("/api/signUp", validate(registerValidation), signUpController)
+app.post("/api/login", validate(loginValidation), loginController)
+app.post("/api/password-reset-request", sendResetLinkController);
+app.post("/api/reset-password", validatePasswordController)
+app.use("/api/auth", authRoutes);
+
 app.use(errorHandler);
 export default app;

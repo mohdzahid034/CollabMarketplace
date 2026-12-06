@@ -1,4 +1,5 @@
 
+import { string } from "joi";
 import mongoose, { Schema, type Document } from "mongoose";
 
 // 1. Define the allowed user roles
@@ -14,6 +15,14 @@ export interface IUser extends Document {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  emailVerificationOtpHash?: string;
+  emailVerificationOtpExpiresAt?: Date;
+  emailVerificationOtpAttempts: number;
+  emailVerificationOtpLastSentAt?: Date;
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
+  resetPasswordAttempts?: number;
+  resetPasswordWindowStart?: Date;
 }
 
 // 3. Create the User schema
@@ -55,7 +64,41 @@ const userSchema = new Schema<IUser>(
     isActive: {
       type: Boolean,
       default: true
-    }
+    },
+    emailVerificationOtpHash: {
+      type: String,
+      select: false,
+    },
+    emailVerificationOtpExpiresAt: {
+      type: Date,
+      select: false,
+    },
+    emailVerificationOtpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    emailVerificationOtpLastSentAt: {
+      type: Date,
+      select: false,
+    },
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
+    resetPasswordAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    resetPasswordWindowStart: {
+      type: Date,
+      select: false,
+    },
   },
   {
     timestamps: true
