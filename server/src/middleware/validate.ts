@@ -15,7 +15,8 @@ const validate = (schema: Joi.ObjectSchema) => {
   ): void => {
     const { error, value } = schema.validate(req.body, {
       abortEarly: false,
-      convert: true
+      convert: true,
+      allowUnknown: false,
     });
 
     if (error) {
