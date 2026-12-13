@@ -18,7 +18,9 @@ const authMiddleware = (
     const token = authHeader.slice(7);
 
     try {
-        const decoded = jwt.verify(token, env.JWT_SECRET);
+        const decoded = jwt.verify(token, env.JWT_SECRET, {
+            algorithms: ["HS256"],
+        });
 
         if (
             typeof decoded === "string" ||
