@@ -1,4 +1,4 @@
-import { Routes, Route, } from "react-router";
+import { Routes, Route } from "react-router";
 import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";

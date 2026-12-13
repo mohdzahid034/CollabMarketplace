@@ -1,18 +1,19 @@
-import IUser from "../models/user.js";
+import User from "../models/user.js";
 import AppError from "../utils/AppError.js";
 import catchAsync from "../utils/catchAsync.js"
 import bcrypt from "bcrypt";
+import generateAccessToken from "../utils/jwt.js";
 
-export const signUpController = catchAsync( async( req, res ) => {
-    const {name, email, password, role} = req.body;
-    const existUser = await IUser.findOne({email})
-    if (existUser){
-        throw new AppError('Email is already in use', 409)
+export const signUpController = catchAsync(async (req, res) => {
+    const { name, email, password, role } = req.body;
+    const existUser = await User.findOne({ email })
+    if (existUser) {
+        throw new AppError('Email already exist', 409)
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    
-    const newUser = new IUser({
+
+    const newUser = new User({
         name,
         email,
         password: hashedPassword,
@@ -22,7 +23,40 @@ export const signUpController = catchAsync( async( req, res ) => {
 
     return res.status(201).json({
         success: true,
-        message: "User registered successfully"
+        message: "You are Registered successfully"
     });
 
+})
+
+export const loginController = catchAsync(async (req, res) => {
+    const { email, password } = req.body;
+
+    const user = await User.findOne({ email }).select("+password");
+    if (!user) {
+        throw new AppError('Invalid email or password', 401)
+    }
+    const isMatch = await bcrypt.compare(password, user.password)
+    if (!isMatch) {
+        throw new AppError('Invalid email or password', 401)
+    }
+    if (!user.isActive) {
+        throw new AppError("Your account is inactive", 403);
+    }
+
+    const accessToken = generateAccessToken(
+        user._id.toString(),
+        user.role
+    );
+
+    return res.status(200).json({
+        success: true,
+        message: "Login successful",
+        accessToken,
+        user: {
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+    });
 })
