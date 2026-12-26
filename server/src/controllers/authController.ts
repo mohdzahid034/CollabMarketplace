@@ -53,10 +53,30 @@ export const loginController = catchAsync(async (req, res) => {
         message: "Login successful",
         accessToken,
         user: {
-            _id: user._id,
+            id: user._id.toString(),
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
         }
     });
 })
+export const getCurrentUserController = catchAsync(async (req, res, next) => {
+    const user = await User.findById(req.user!.userId).select(
+        "_id name email role isActive"
+    );
+
+    if (!user || !user.isActive) {
+        return next(new AppError("User account is unavailable", 401));
+    }
+
+    return res.status(200).json({
+        success: true,
+        message: "Current user retrieved successfully",
+        user: {
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        },
+    });
+});

@@ -9,9 +9,10 @@ import { verifyEmailOtpValidation } from "../validations/validations.js";
 import authorizeRoles from "../middleware/authorizeRoles.js";
 import { BrandProfileValidation, CreatorProfileValidation, updateBrandProfileValidation, updateCreatorProfileValidation } from "../middleware/profileValidation.js";
 import { createBrandProfile, createCreatorProfile, updateBrandProfile, updateCreatorProfile } from "../controllers/profileController.js";
+import { getCurrentUserController } from "../controllers/authController.js";
 
 const router = Router();
-
+router.get("/me", authMiddleware, getCurrentUserController);
 router.post("/send-otp", authMiddleware, sendVerificationOtpController);
 router.post("/verify-otp", authMiddleware, validate(verifyEmailOtpValidation), verifyEmailOtpController);
 router.post("/creator/profile",
