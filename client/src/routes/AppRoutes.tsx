@@ -7,12 +7,10 @@ import NotFoundPage from "../pages/NotFoundPage";
 import RegisterPage from "../pages/RegisterPage";
 
 import PublicLayout from "../layouts/PublicLayout";
-import AuthLayout from "../layouts/AuthLayout";
 import BrandDashLayout from "../layouts/BrandDashLayout";
 import CreatorDashLayout from "../layouts/CreatorDashLayout";
 
 import ProtectedRoute from "./ProtectedRoute";
-import AuthTest from "../pages/AuthTest";
 import BrandOverview from "../pages/BrandOverview";
 import CreatorOverview from "../pages/CreatorOverview";
 
@@ -22,14 +20,12 @@ function AppRoutes() {
       {/* Public routes */}
       <Route path="/creatordashlayout" element={<CreatorDashLayout />} />
       <Route path="/branddashlayout" element={<BrandDashLayout />} />
+
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/auth-test" element={<AuthTest />} />
-        <Route element={<AuthLayout />}>
-          <Route path="/signup" element={<RegisterPage />} />
-          <Route path="/login" element={<LoginPage />} />
-        </Route>
       </Route>
+
+      
 
       {/* Brand protected routes */}
       <Route element={<ProtectedRoute allowedRoles={["brand"]} />}>
