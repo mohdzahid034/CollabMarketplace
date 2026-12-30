@@ -13,6 +13,9 @@ import CreatorDashLayout from "../layouts/CreatorDashLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import BrandOverview from "../pages/BrandOverview";
 import CreatorOverview from "../pages/CreatorOverview";
+import VerifyEmailPage from "../Components/VerifyEmail";
+import ForgotPassword from "../Components/ForgotPassword";
+import ResetPassword from "../Components/ResetPassword";
 
 function AppRoutes() {
   return (
@@ -23,9 +26,15 @@ function AppRoutes() {
 
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/signup" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
 
-      
+      <Route element={<ProtectedRoute />}>
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+      </Route>
 
       {/* Brand protected routes */}
       <Route element={<ProtectedRoute allowedRoles={["brand"]} />}>
