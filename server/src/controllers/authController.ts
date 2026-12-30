@@ -57,12 +57,13 @@ export const loginController = catchAsync(async (req, res) => {
             name: user.name,
             email: user.email,
             role: user.role,
+            isEmailVerified: user.isEmailVerified,
         }
     });
 })
 export const getCurrentUserController = catchAsync(async (req, res, next) => {
     const user = await User.findById(req.user!.userId).select(
-        "_id name email role isActive"
+        "_id name email role isEmailVerified isActive"
     );
 
     if (!user || !user.isActive) {
@@ -77,6 +78,7 @@ export const getCurrentUserController = catchAsync(async (req, res, next) => {
             name: user.name,
             email: user.email,
             role: user.role,
+            isEmailVerified: user.isEmailVerified,
         },
     });
 });

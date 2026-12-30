@@ -2,10 +2,13 @@ export type UserRole = "influencer" | "brand" | "admin";
 
 export interface AuthUser {
     id: string;
+    name: string;
+    email: string;
     role: UserRole;
+    isEmailVerified: boolean;
 }
 
-export interface AuthContextType  {
+export interface AuthContextType {
     user: AuthUser | null;
     token: string | null;
     isAuthenticated: boolean;
