@@ -13,7 +13,7 @@ import { signUpController, loginController } from "./controllers/authController.
 import authMiddleware from "./middleware/authMiddleware.js";
 import {authRoutes} from "./routes/authRoutes.js";
 import { sendResetLinkController, validatePasswordController } from "./controllers/resetPassword.js";
-import { brandProfileRoutes } from "./routes/brandRoutes.js";
+import { brandProfileRoutes, campaignRoutes } from "./routes/brandRoutes.js";
 import { creatorProfileRoutes } from "./routes/creatorRoutes.js";
 
 const app = express();
@@ -82,6 +82,7 @@ app.post("/api/reset-password", validatePasswordController)
 app.use("/api/auth", authRoutes);
 
 app.use("/api/brand", brandProfileRoutes)
+app.use("/api/brand", campaignRoutes)
 
 app.use("/api/creator", creatorProfileRoutes)
 
