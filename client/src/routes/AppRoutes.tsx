@@ -32,6 +32,7 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
       </Route>
 
+      {/* Verify-email Routes */}
       <Route element={<ProtectedRoute />}>
         <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
